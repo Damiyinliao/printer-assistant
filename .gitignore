@@ -6,3 +6,4 @@ dist/
 .vs/
 bin/
 obj/
+src/sdk/

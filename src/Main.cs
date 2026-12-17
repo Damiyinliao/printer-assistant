@@ -10,12 +10,12 @@ using System.ComponentModel;
 [assembly: AssemblyTitle("扫描到电脑")]
 [assembly: AssemblyDescription("本机 SMB 扫描共享助手")]
 [assembly: AssemblyProduct("扫描到电脑 · 便携版")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
 namespace ScanFolder {
     internal static class Program {
         [STAThread]
         static int Main(string[] args) {
-            Application.EnableVisualStyles();
+            Bundle.Init(); Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             try {
                 if (args.Length == 2 && args[0] == "--create-account") {
@@ -71,7 +71,7 @@ namespace ScanFolder {
             ForeColor = Ink;
             var title = Caption("扫描到电脑",28,15,365,42);
             title.Font = new Font(Font.FontFamily,18,FontStyle.Bold);
-            var badge = Caption("SMB   /   便携版 1.3",504,22,166,29);
+            var badge = Caption("SMB  /  便携版 2.0",504,22,166,29);
             badge.TextAlign = ContentAlignment.MiddleCenter;
             badge.ForeColor = Teal; badge.BackColor = Sea;
             Caption("本机  " + local + "     ·     配置本机账号和共享，不修改电脑名称和打印机设置",30,58,640,28).ForeColor = Subtle;
@@ -107,7 +107,7 @@ namespace ScanFolder {
                 try { Clipboard.SetText(PrinterSummary()); Notify("已复制打印机端填写信息，不含密码。",false); }
                 catch { Notify("无法访问剪贴板，请重试。",true); }
             });
-            ActionButton("复制并打开打印机",298,595,195,39,false,delegate { OpenPrinter(); });
+            ActionButton("打印机管理…",298,595,195,39,false,delegate { OpenPrinter(); });
             ActionButton("配置共享…",505,595,165,39,true,delegate { CheckOrApply(true); });
             CancelButton = null;
         }
@@ -126,19 +126,13 @@ namespace ScanFolder {
             b.FlatAppearance.BorderColor = primary ? Teal : Color.FromArgb(155,192,190);
             b.SetBounds(x,y,w,h); b.Click += onClick; Controls.Add(b); return b;
         }
-        internal const string PrinterUrl="http://192.168.1.50/";
-        internal static ProcessStartInfo PrinterLaunch(string ego) {
-            return File.Exists(ego) ? new ProcessStartInfo(ego,PrinterUrl) { UseShellExecute=false }
-                : new ProcessStartInfo(PrinterUrl) { UseShellExecute=true };
-        }
-        void OpenPrinter() {
-            bool copied=false;
-            try { Clipboard.SetText(PrinterSummary()); copied=true; } catch (System.Runtime.InteropServices.ExternalException) {}
-            try {
-                string ego=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),@"Citro Labs\ego lite\Application\ego.exe");
-                using (Process p=Process.Start(PrinterLaunch(ego))) {}
-                Notify((copied ? "已复制参考信息。":"复制失败，请手动填写。")+"已请求打开 192.168.1.50，请登录管理员并新注册 SMB。\r\n兼容助手 1.2 可在空白「名称」框粘贴四项。请核对主机名选项、输入密码后保存。",!copied);
-            } catch (Exception) { Notify("无法启动浏览器，请手动打开 "+PrinterUrl,true); }
+        Form printer;
+        void OpenPrinter(){
+            if(Sharing.IsAdmin){Notify("请以普通权限启动助手使用内置浏览器。配置共享时再按提示授权。",true);return;}
+            try{
+                if(printer==null||printer.IsDisposed){printer=new Printer(this);printer.Show(this);}
+                else {if(printer.WindowState==FormWindowState.Minimized)printer.WindowState=FormWindowState.Normal;printer.Activate();}
+            } catch(Exception ex){Notify("无法打开打印机窗口。"+ex.Message,true);}
         }
         void Browse() {
             using (var d = new FolderBrowserDialog()) {

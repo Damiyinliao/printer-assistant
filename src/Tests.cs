@@ -58,13 +58,12 @@ namespace ScanFolder {
             }
         }
         [STAThread]
-        public static int Main() {
+        public static int Main(string[] flags) {
             try {
                 Application.EnableVisualStyles();
-                var browser=ScanWindow.PrinterLaunch("");
-                Assert(browser.UseShellExecute && browser.FileName=="http://192.168.1.50/","default printer launch");
-                var ego=ScanWindow.PrinterLaunch(Application.ExecutablePath);
-                Assert(!ego.UseShellExecute && ego.Arguments==ScanWindow.PrinterUrl,"fixed URL only");
+                Bundle.Init(); if(flags.Length==1 && flags[0]=="--browser")return BrowserTest.Run();
+                Assert(Bundle.Address("192.168.1.50")=="http://192.168.1.50/","printer address");
+                Assert(Bundle.Address("192.168.1.50@example.com")==null && Bundle.Address("127.0.0.1")==null && Bundle.Address("8.8.8.8")==null,"restrict addresses");
                 TestAccounts();
                 using (var ui = new ScanWindow()) {
                     ui.Opacity=0; ui.ShowInTaskbar=false; ui.Show(); Application.DoEvents();
@@ -118,4 +117,3 @@ namespace ScanFolder {
         }
     }
 }
-
