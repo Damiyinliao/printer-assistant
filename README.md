@@ -2,7 +2,7 @@
 
 为 Windows 10 / 11 配置 SMB 扫描接收文件夹，并生成震旦 Aurora AD 289s 通讯簿填写信息。
 
-[下载便携版](https://github.com/Damiyinliao/printer-assistant/releases/latest) · [使用说明](使用说明.txt) · [浏览器扩展安装](Aurora-SMB/README.md)
+[下载便携版](https://github.com/Damiyinliao/printer-assistant/releases/latest) · [使用说明](使用说明.md) · [浏览器扩展安装](Aurora-SMB/README.md)
 
 ## 快速开始
 
