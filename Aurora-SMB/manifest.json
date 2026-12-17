@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "震旦 AD 289s · SMB 通讯簿兼容助手",
+  "description": "仅在 192.168.1.50 的管理员通讯簿中处理新注册和 SMB 编辑页，需已有 XSLTProcessor 支持。",
+  "version": "1.2.0",
+  "content_scripts": [{
+    "matches": ["http://192.168.1.50/wcd/a_abbr.xml*"],
+    "js": ["edit.js"],
+    "world": "MAIN",
+    "run_at": "document_idle"
+  }]
+}
